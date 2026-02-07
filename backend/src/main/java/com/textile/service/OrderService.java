@@ -1,0 +1,78 @@
+package com.textile.service;
+
+import com.textile.dto.OrderRequestDTO;
+import com.textile.dto.OrderResponseDTO;
+import com.textile.entity.Order;
+import com.textile.exception.ResourceNotFoundException;
+import com.textile.repository.OrderRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class OrderService {
+
+    private static final double DYEING_SPEED_METERS_PER_HOUR = 50.0;
+    private static final double SETUP_TIME_MINUTES = 15.0;
+
+    private final OrderRepository orderRepository;
+
+    public OrderService(OrderRepository orderRepository) {
+        this.orderRepository = orderRepository;
+    }
+
+    @Transactional
+    public OrderResponseDTO createOrder(OrderRequestDTO request) {
+        Order order = new Order();
+        order.setOrderName(request.getOrderName());
+        order.setColor(request.getColor());
+        order.setColorFamily(request.getColorFamily());
+        order.setQuantity(request.getQuantity());
+        order.setDeadline(request.getDeadline());
+        order.setOrderType(request.getOrderType());
+        order.setProductionTime(calculateProductionTime(request.getQuantity()));
+        order = orderRepository.save(order);
+        return toResponseDTO(order);
+    }
+
+    public List<OrderResponseDTO> getAllOrders() {
+        return orderRepository.findAll()
+                .stream()
+                .map(this::toResponseDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public void deleteOrder(Long id) {
+        if (!orderRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Order not found with id: " + id);
+        }
+        orderRepository.deleteById(id);
+    }
+
+    public List<Order> getAllOrdersAsEntity() {
+        return orderRepository.findAll();
+    }
+
+    public OrderResponseDTO toResponseDTO(Order order) {
+        OrderResponseDTO dto = new OrderResponseDTO();
+        dto.setId(order.getId());
+        dto.setOrderName(order.getOrderName());
+        dto.setColor(order.getColor());
+        dto.setColorFamily(order.getColorFamily());
+        dto.setQuantity(order.getQuantity());
+        dto.setDeadline(order.getDeadline());
+        dto.setOrderType(order.getOrderType());
+        dto.setProductionTime(order.getProductionTime());
+        dto.setCleaningTimeFromPrevious(order.getCleaningTimeFromPrevious());
+        dto.setPositionInSchedule(order.getPositionInSchedule());
+        return dto;
+    }
+
+    private double calculateProductionTime(double quantity) {
+        double productionHours = quantity / DYEING_SPEED_METERS_PER_HOUR;
+        return productionHours * 60 + SETUP_TIME_MINUTES; // Total minutes
+    }
+}
