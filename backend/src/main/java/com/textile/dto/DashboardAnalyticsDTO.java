@@ -1,5 +1,6 @@
 package com.textile.dto;
 
+import java.util.List;
 import java.util.Map;
 
 public class DashboardAnalyticsDTO {
@@ -14,8 +15,26 @@ public class DashboardAnalyticsDTO {
     private Double optimizedCleaningTime;
     private Double efficiencyScore;
     private Double deadlineCompliance;
+    private List<OrderAlertItemDTO> overdueOrders;
+    private List<OrderAlertItemDTO> approachingDeadlineOrders;
 
     public DashboardAnalyticsDTO() {
+    }
+
+    public List<OrderAlertItemDTO> getOverdueOrders() {
+        return overdueOrders;
+    }
+
+    public void setOverdueOrders(List<OrderAlertItemDTO> overdueOrders) {
+        this.overdueOrders = overdueOrders;
+    }
+
+    public List<OrderAlertItemDTO> getApproachingDeadlineOrders() {
+        return approachingDeadlineOrders;
+    }
+
+    public void setApproachingDeadlineOrders(List<OrderAlertItemDTO> approachingDeadlineOrders) {
+        this.approachingDeadlineOrders = approachingDeadlineOrders;
     }
 
     public Integer getTotalOrders() {

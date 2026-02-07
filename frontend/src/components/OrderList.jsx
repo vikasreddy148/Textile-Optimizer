@@ -14,6 +14,11 @@ const orderTypeStyles = {
   BULK: 'bg-emerald-500/10 text-emerald-700 border-emerald-200',
 }
 
+const deadlineRowStyles = {
+  OVERDUE: 'bg-red-50/60 border-l-4 border-l-red-500',
+  APPROACHING: 'bg-amber-50/60 border-l-4 border-l-amber-500',
+}
+
 export default function OrderList({ orders, onDelete, loading }) {
   const [deletingId, setDeletingId] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(null)
@@ -86,10 +91,12 @@ export default function OrderList({ orders, onDelete, loading }) {
             </tr>
           </thead>
           <tbody>
-            {orders.map((order) => (
+            {orders.map((order) => {
+              const rowAlertClass = deadlineRowStyles[order.deadlineStatus] || ''
+              return (
               <tr
                 key={order.id}
-                className="border-t border-stone-100 hover:bg-amber-50/30 transition-colors group"
+                className={`border-t border-stone-100 hover:bg-amber-50/30 transition-colors group ${rowAlertClass}`}
               >
                 <td className="px-6 py-4">
                   <span className="font-semibold text-stone-900">{order.orderName}</span>
@@ -110,7 +117,17 @@ export default function OrderList({ orders, onDelete, loading }) {
                     {order.orderType}
                   </span>
                 </td>
-                <td className="px-6 py-4 text-stone-600 text-sm">{formatDate(order.deadline)}</td>
+                <td className="px-6 py-4">
+                  <span className={`text-sm ${order.deadlineStatus === 'OVERDUE' ? 'text-red-600 font-semibold' : order.deadlineStatus === 'APPROACHING' ? 'text-amber-700 font-medium' : 'text-stone-600'}`}>
+                    {formatDate(order.deadline)}
+                    {order.deadlineStatus === 'OVERDUE' && (
+                      <span className="ml-1 text-xs font-semibold text-red-600">(Overdue)</span>
+                    )}
+                    {order.deadlineStatus === 'APPROACHING' && (
+                      <span className="ml-1 text-xs font-semibold text-amber-600">(Within 24h)</span>
+                    )}
+                  </span>
+                </td>
                 <td className="px-6 py-4">
                   <div className="relative">
                     {confirmDelete === order.id ? (
@@ -148,7 +165,7 @@ export default function OrderList({ orders, onDelete, loading }) {
                   </div>
                 </td>
               </tr>
-            ))}
+            )})}
           </tbody>
         </table>
       </div>

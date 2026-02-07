@@ -50,6 +50,7 @@ npm run dev
 - Minimize cleaning time between color transitions
 - View total cleaning time, efficiency score, and time saved
 - **Dashboard analytics** – Orders by color family, RUSH/STANDARD/BULK breakdown, average cleaning time savings
+- **Deadline alerts** – Overdue and approaching (within 24h) orders highlighted on dashboard, schedule, and orders
 - Sample data loads on first run (when database is empty)
 
 ## Google OAuth Setup

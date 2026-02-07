@@ -1,6 +1,8 @@
 package com.textile.service;
 
 import com.textile.dto.DashboardAnalyticsDTO;
+import com.textile.dto.OrderAlertItemDTO;
+import com.textile.dto.OrderResponseDTO;
 import com.textile.dto.ScheduleResponseDTO;
 import com.textile.entity.ColorFamily;
 import com.textile.entity.Order;
@@ -16,10 +18,12 @@ import java.util.stream.Collectors;
 public class DashboardService {
 
     private final OrderRepository orderRepository;
+    private final OrderService orderService;
     private final ScheduleService scheduleService;
 
-    public DashboardService(OrderRepository orderRepository, ScheduleService scheduleService) {
+    public DashboardService(OrderRepository orderRepository, OrderService orderService, ScheduleService scheduleService) {
         this.orderRepository = orderRepository;
+        this.orderService = orderService;
         this.scheduleService = scheduleService;
     }
 
@@ -30,6 +34,8 @@ public class DashboardService {
         dto.setTotalOrders(allOrders.size());
         dto.setOrdersByColorFamily(computeOrdersByColorFamily(allOrders));
         dto.setOrdersByOrderType(computeOrdersByOrderType(allOrders));
+        dto.setOverdueOrders(computeOverdueOrders(allOrders));
+        dto.setApproachingDeadlineOrders(computeApproachingDeadlineOrders(allOrders));
 
         ScheduleResponseDTO schedule = scheduleService.getOptimizedSchedule();
         boolean scheduleReady = schedule.getSchedule() != null && !schedule.getSchedule().isEmpty();
@@ -79,5 +85,31 @@ public class DashboardService {
             counts.putIfAbsent(ot.name(), 0L);
         }
         return counts;
+    }
+
+    private List<OrderAlertItemDTO> computeOverdueOrders(List<Order> orders) {
+        return orders.stream()
+                .map(orderService::toResponseDTO)
+                .filter(dto -> "OVERDUE".equals(dto.getDeadlineStatus()))
+                .map(this::toAlertItem)
+                .collect(Collectors.toList());
+    }
+
+    private List<OrderAlertItemDTO> computeApproachingDeadlineOrders(List<Order> orders) {
+        return orders.stream()
+                .map(orderService::toResponseDTO)
+                .filter(dto -> "APPROACHING".equals(dto.getDeadlineStatus()))
+                .map(this::toAlertItem)
+                .collect(Collectors.toList());
+    }
+
+    private OrderAlertItemDTO toAlertItem(OrderResponseDTO dto) {
+        OrderAlertItemDTO item = new OrderAlertItemDTO();
+        item.setId(dto.getId());
+        item.setOrderName(dto.getOrderName());
+        item.setDeadline(dto.getDeadline());
+        item.setOrderType(dto.getOrderType() != null ? dto.getOrderType().name() : null);
+        item.setDeadlineStatus(dto.getDeadlineStatus());
+        return item;
     }
 }

@@ -17,8 +17,17 @@ public class OrderResponseDTO {
     private Double productionTime;
     private Double cleaningTimeFromPrevious;
     private Integer positionInSchedule;
+    private String deadlineStatus; // OK, APPROACHING (within 24h), OVERDUE
 
     public OrderResponseDTO() {
+    }
+
+    public String getDeadlineStatus() {
+        return deadlineStatus;
+    }
+
+    public void setDeadlineStatus(String deadlineStatus) {
+        this.deadlineStatus = deadlineStatus;
     }
 
     public Long getId() {

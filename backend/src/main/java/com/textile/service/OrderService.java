@@ -8,6 +8,8 @@ import com.textile.repository.OrderRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -15,6 +17,7 @@ import java.util.stream.Collectors;
 public class OrderService {
 
     private static final double DYEING_SPEED_METERS_PER_HOUR = 50.0;
+    private static final long APPROACHING_DEADLINE_HOURS = 24;
     private static final double SETUP_TIME_MINUTES = 15.0;
 
     private final OrderRepository orderRepository;
@@ -68,7 +71,17 @@ public class OrderService {
         dto.setProductionTime(order.getProductionTime());
         dto.setCleaningTimeFromPrevious(order.getCleaningTimeFromPrevious());
         dto.setPositionInSchedule(order.getPositionInSchedule());
+        dto.setDeadlineStatus(computeDeadlineStatus(order.getDeadline()));
         return dto;
+    }
+
+    public static String computeDeadlineStatus(LocalDateTime deadline) {
+        if (deadline == null) return "OK";
+        LocalDateTime now = LocalDateTime.now();
+        if (deadline.isBefore(now)) return "OVERDUE";
+        long hoursUntil = ChronoUnit.HOURS.between(now, deadline);
+        if (hoursUntil <= APPROACHING_DEADLINE_HOURS) return "APPROACHING";
+        return "OK";
     }
 
     private double calculateProductionTime(double quantity) {

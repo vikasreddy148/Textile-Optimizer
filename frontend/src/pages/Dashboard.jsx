@@ -109,6 +109,63 @@ export default function Dashboard() {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        {/* Deadline Alerts */}
+        {!loading && analytics && (analytics.overdueOrders?.length > 0 || analytics.approachingDeadlineOrders?.length > 0) && (
+          <div className="mb-8 space-y-4">
+            <h2 className="text-lg font-display font-semibold text-stone-700">Deadline Alerts</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {analytics.overdueOrders?.length > 0 && (
+                <div className="rounded-2xl border-2 border-red-200 bg-red-50/80 overflow-hidden">
+                  <div className="px-6 py-3 border-b border-red-200 bg-red-100/80 flex items-center gap-2">
+                    <svg className="w-5 h-5 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <h3 className="font-semibold text-red-800">Overdue Orders ({analytics.overdueOrders.length})</h3>
+                  </div>
+                  <div className="p-4 space-y-2 max-h-48 overflow-y-auto">
+                    {analytics.overdueOrders.map((o) => (
+                      <Link
+                        key={o.id}
+                        to="/schedule"
+                        className="flex justify-between items-center px-4 py-2 rounded-lg bg-white border border-red-100 hover:border-red-300 transition-colors"
+                      >
+                        <span className="font-medium text-stone-800">{o.orderName}</span>
+                        <span className="text-sm text-red-600 font-medium">
+                          {o.deadline ? new Date(o.deadline).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {analytics.approachingDeadlineOrders?.length > 0 && (
+                <div className="rounded-2xl border-2 border-amber-200 bg-amber-50/80 overflow-hidden">
+                  <div className="px-6 py-3 border-b border-amber-200 bg-amber-100/80 flex items-center gap-2">
+                    <svg className="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <h3 className="font-semibold text-amber-800">Approaching Deadlines — within 24h ({analytics.approachingDeadlineOrders.length})</h3>
+                  </div>
+                  <div className="p-4 space-y-2 max-h-48 overflow-y-auto">
+                    {analytics.approachingDeadlineOrders.map((o) => (
+                      <Link
+                        key={o.id}
+                        to="/schedule"
+                        className="flex justify-between items-center px-4 py-2 rounded-lg bg-white border border-amber-100 hover:border-amber-300 transition-colors"
+                      >
+                        <span className="font-medium text-stone-800">{o.orderName}</span>
+                        <span className="text-sm text-amber-700 font-medium">
+                          {o.deadline ? new Date(o.deadline).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Analytics Section */}
         {!loading && analytics && (
           <div className="mb-12 space-y-8">
