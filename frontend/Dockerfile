@@ -1,11 +1,13 @@
 FROM node:20-alpine AS build
 WORKDIR /app
 
+ARG VITE_API_URL=http://localhost:8080/api
+ENV VITE_API_URL=$VITE_API_URL
+
 COPY package.json package-lock.json* ./
 RUN npm install
 
 COPY . .
-ENV VITE_API_URL=http://localhost:8080/api
 RUN npm run build
 
 FROM nginx:alpine
