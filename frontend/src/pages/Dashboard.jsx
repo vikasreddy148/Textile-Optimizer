@@ -1,22 +1,42 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getAllOrders } from '../api/orders'
-import { getOptimizedSchedule } from '../api/schedule'
+import { getDashboardAnalytics } from '../api/dashboard'
+
+const COLOR_FAMILY_STYLES = {
+  WHITE: 'bg-stone-100 text-stone-800 border-stone-200',
+  LIGHT: 'bg-amber-100 text-amber-900 border-amber-200',
+  MEDIUM: 'bg-amber-200 text-amber-950 border-amber-300',
+  DARK: 'bg-stone-600 text-stone-100 border-stone-600',
+  BLACK: 'bg-stone-900 text-stone-100 border-stone-800',
+}
+
+const COLOR_FAMILY_BAR = {
+  WHITE: 'bg-stone-300',
+  LIGHT: 'bg-amber-300',
+  MEDIUM: 'bg-amber-500',
+  DARK: 'bg-stone-600',
+  BLACK: 'bg-stone-800',
+}
+
+const ORDER_TYPE_STYLES = {
+  RUSH: 'bg-red-500/10 text-red-700 border-red-200',
+  STANDARD: 'bg-blue-500/10 text-blue-700 border-blue-200',
+  BULK: 'bg-emerald-500/10 text-emerald-700 border-emerald-200',
+}
+
+const COLOR_FAMILY_ORDER = ['WHITE', 'LIGHT', 'MEDIUM', 'DARK', 'BLACK']
+const ORDER_TYPE_ORDER = ['RUSH', 'STANDARD', 'BULK']
 
 export default function Dashboard() {
   const { user } = useAuth()
-  const [orderCount, setOrderCount] = useState(0)
-  const [scheduleReady, setScheduleReady] = useState(false)
+  const [analytics, setAnalytics] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    Promise.all([getAllOrders(), getOptimizedSchedule()])
-      .then(([ordersRes, scheduleRes]) => {
-        setOrderCount(ordersRes.data?.length || 0)
-        setScheduleReady((scheduleRes.data?.schedule?.length || 0) > 0)
-      })
-      .catch(() => {})
+    getDashboardAnalytics()
+      .then((res) => setAnalytics(res.data))
+      .catch(() => setAnalytics(null))
       .finally(() => setLoading(false))
   }, [])
 
@@ -26,6 +46,9 @@ export default function Dashboard() {
     if (hour < 18) return 'Good afternoon'
     return 'Good evening'
   }
+
+  const ordersByColorFamily = analytics?.ordersByColorFamily || {}
+  const ordersByOrderType = analytics?.ordersByOrderType || {}
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-stone-50 via-amber-50/30 to-stone-100">
@@ -42,7 +65,7 @@ export default function Dashboard() {
           </p>
 
           {/* Quick Stats */}
-          {!loading && (
+          {!loading && analytics && (
             <div className="mt-8 flex flex-wrap gap-4">
               <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/80 backdrop-blur border border-stone-200/80 shadow-sm">
                 <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center">
@@ -51,21 +74,34 @@ export default function Dashboard() {
                   </svg>
                 </div>
                 <div>
-                  <p className="text-2xl font-display font-bold text-stone-800">{orderCount}</p>
+                  <p className="text-2xl font-display font-bold text-stone-800">{analytics.totalOrders ?? 0}</p>
                   <p className="text-xs font-medium text-stone-500 uppercase tracking-wider">Orders</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/80 backdrop-blur border border-stone-200/80 shadow-sm">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${scheduleReady ? 'bg-emerald-100' : 'bg-stone-100'}`}>
-                  <svg className={`w-5 h-5 ${scheduleReady ? 'text-emerald-600' : 'text-stone-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${analytics.scheduleReady ? 'bg-emerald-100' : 'bg-stone-100'}`}>
+                  <svg className={`w-5 h-5 ${analytics.scheduleReady ? 'text-emerald-600' : 'text-stone-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-stone-800">{scheduleReady ? 'Optimized' : 'Not yet'}</p>
+                  <p className="text-sm font-semibold text-stone-800">{analytics.scheduleReady ? 'Optimized' : 'Not yet'}</p>
                   <p className="text-xs font-medium text-stone-500 uppercase tracking-wider">Schedule</p>
                 </div>
               </div>
+              {analytics.scheduleReady && analytics.cleaningTimeSaved != null && (
+                <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/80 backdrop-blur border border-stone-200/80 shadow-sm">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
+                    <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-2xl font-display font-bold text-emerald-700">{analytics.cleaningTimeSaved} min</p>
+                    <p className="text-xs font-medium text-stone-500 uppercase tracking-wider">Time Saved</p>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -73,6 +109,125 @@ export default function Dashboard() {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        {/* Analytics Section */}
+        {!loading && analytics && (
+          <div className="mb-12 space-y-8">
+            <h2 className="text-lg font-display font-semibold text-stone-700">Analytics</h2>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Orders by Color Family */}
+              <div className="rounded-2xl bg-white shadow-sm border border-stone-200/80 overflow-hidden">
+                <div className="px-6 py-4 border-b border-stone-200 bg-stone-50/80">
+                  <h3 className="text-base font-display font-semibold text-stone-800">Orders by Color Family</h3>
+                  <p className="text-sm text-stone-500 mt-0.5">Distribution across dyeing progression</p>
+                </div>
+                <div className="p-6">
+                  {analytics.totalOrders === 0 ? (
+                    <p className="text-stone-500 text-sm">No orders yet. Create orders to see the distribution.</p>
+                  ) : (
+                    <div className="space-y-4">
+                      {COLOR_FAMILY_ORDER.map((family) => {
+                        const count = ordersByColorFamily[family] ?? 0
+                        const maxCount = Math.max(...Object.values(ordersByColorFamily), 1)
+                        const widthPercent = maxCount > 0 ? (count / maxCount) * 100 : 0
+                        return (
+                          <div key={family} className="flex items-center gap-4">
+                            <span className={`w-20 shrink-0 px-2 py-1 rounded-lg text-xs font-medium border ${COLOR_FAMILY_STYLES[family] || 'bg-stone-100'}`}>
+                              {family}
+                            </span>
+                            <div className="flex-1 h-6 bg-stone-100 rounded-lg overflow-hidden">
+                              <div
+                                className={`h-full rounded-lg transition-all duration-500 ${COLOR_FAMILY_BAR[family] || 'bg-stone-300'}`}
+                                style={{ width: `${widthPercent}%`, minWidth: count > 0 ? '24px' : 0 }}
+                              />
+                            </div>
+                            <span className="w-8 text-right text-sm font-semibold text-stone-700">{count}</span>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Orders by Order Type */}
+              <div className="rounded-2xl bg-white shadow-sm border border-stone-200/80 overflow-hidden">
+                <div className="px-6 py-4 border-b border-stone-200 bg-stone-50/80">
+                  <h3 className="text-base font-display font-semibold text-stone-800">Orders by Order Type</h3>
+                  <p className="text-sm text-stone-500 mt-0.5">RUSH, STANDARD, and BULK breakdown</p>
+                </div>
+                <div className="p-6">
+                  {analytics.totalOrders === 0 ? (
+                    <p className="text-stone-500 text-sm">No orders yet. Create orders to see the breakdown.</p>
+                  ) : (
+                    <div className="grid grid-cols-3 gap-4">
+                      {ORDER_TYPE_ORDER.map((type) => {
+                        const count = ordersByOrderType[type] ?? 0
+                        const total = analytics.totalOrders || 1
+                        const pct = Math.round((count / total) * 100)
+                        return (
+                          <div
+                            key={type}
+                            className={`rounded-xl p-4 border-2 text-center ${ORDER_TYPE_STYLES[type]}`}
+                          >
+                            <p className="text-2xl font-display font-bold">{count}</p>
+                            <p className="text-sm font-medium mt-0.5">{type}</p>
+                            <p className="text-xs opacity-80 mt-1">{pct}%</p>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Schedule Performance Metrics (when optimized) */}
+            {analytics.scheduleReady && (
+              <div className="rounded-2xl bg-white shadow-sm border border-stone-200/80 overflow-hidden">
+                <div className="px-6 py-4 border-b border-stone-200 bg-stone-50/80">
+                  <h3 className="text-base font-display font-semibold text-stone-800">Schedule Performance</h3>
+                  <p className="text-sm text-stone-500 mt-0.5">Optimization impact and efficiency</p>
+                </div>
+                <div className="p-6">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+                    <div className="text-center p-4 rounded-xl bg-stone-50 border border-stone-200">
+                      <p className="text-2xl font-display font-bold text-amber-700">
+                        {analytics.averageCleaningTimeSavedPerOrder ?? 0} min
+                      </p>
+                      <p className="text-xs font-medium text-stone-500 uppercase tracking-wider mt-1">Avg. Time Saved / Order</p>
+                    </div>
+                    <div className="text-center p-4 rounded-xl bg-stone-50 border border-stone-200">
+                      <p className="text-2xl font-display font-bold text-stone-800">
+                        {analytics.optimizedCleaningTime ?? 0} min
+                      </p>
+                      <p className="text-xs font-medium text-stone-500 uppercase tracking-wider mt-1">Optimized Cleaning Time</p>
+                    </div>
+                    <div className="text-center p-4 rounded-xl bg-stone-50 border border-stone-200">
+                      <p className="text-2xl font-display font-bold text-stone-800">
+                        {analytics.efficiencyScore != null ? `${analytics.efficiencyScore}%` : '-'}
+                      </p>
+                      <p className="text-xs font-medium text-stone-500 uppercase tracking-wider mt-1">Efficiency Score</p>
+                    </div>
+                    <div className="text-center p-4 rounded-xl bg-stone-50 border border-stone-200">
+                      <p className="text-2xl font-display font-bold text-stone-800">
+                        {analytics.deadlineCompliance != null ? `${analytics.deadlineCompliance}%` : '-'}
+                      </p>
+                      <p className="text-xs font-medium text-stone-500 uppercase tracking-wider mt-1">Deadline Compliance</p>
+                    </div>
+                  </div>
+                  {analytics.fifoCleaningTime != null && (
+                    <p className="text-sm text-stone-500 mt-4 text-center">
+                      FIFO would take <span className="font-semibold text-stone-700">{analytics.fifoCleaningTime} min</span> of cleaning
+                      → Optimization saves <span className="font-semibold text-emerald-600">{analytics.cleaningTimeSaved} min</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         <h2 className="text-lg font-display font-semibold text-stone-700 mb-4">Quick actions</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Link

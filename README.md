@@ -49,6 +49,7 @@ npm run dev
 - Prioritize RUSH orders within each color family
 - Minimize cleaning time between color transitions
 - View total cleaning time, efficiency score, and time saved
+- **Dashboard analytics** – Orders by color family, RUSH/STANDARD/BULK breakdown, average cleaning time savings
 - Sample data loads on first run (when database is empty)
 
 ## Google OAuth Setup
@@ -73,6 +74,7 @@ npm run dev
 | DELETE | /api/orders/{id} | Delete order |
 | POST | /api/schedule/optimize | Run schedule optimization |
 | GET | /api/schedule | Get optimized schedule |
+| GET | /api/dashboard/analytics | Dashboard analytics (orders by color/type, cleaning time saved) |
 
 ## Cleaning Time Rules
 
