@@ -48,6 +48,21 @@ public class OrderService {
     }
 
     @Transactional
+    public OrderResponseDTO updateOrder(Long id, OrderRequestDTO request) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + id));
+        order.setOrderName(request.getOrderName());
+        order.setColor(request.getColor());
+        order.setColorFamily(request.getColorFamily());
+        order.setQuantity(request.getQuantity());
+        order.setDeadline(request.getDeadline());
+        order.setOrderType(request.getOrderType());
+        order.setProductionTime(calculateProductionTime(request.getQuantity()));
+        order = orderRepository.save(order);
+        return toResponseDTO(order);
+    }
+
+    @Transactional
     public void deleteOrder(Long id) {
         if (!orderRepository.existsById(id)) {
             throw new ResourceNotFoundException("Order not found with id: " + id);

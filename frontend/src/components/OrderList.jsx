@@ -19,7 +19,7 @@ const deadlineRowStyles = {
   APPROACHING: 'bg-amber-50/60 border-l-4 border-l-amber-500',
 }
 
-export default function OrderList({ orders, onDelete, loading }) {
+export default function OrderList({ orders, onDelete, onEdit, loading }) {
   const [deletingId, setDeletingId] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(null)
 
@@ -87,7 +87,7 @@ export default function OrderList({ orders, onDelete, loading }) {
               <th className="px-6 py-4 font-semibold">Qty</th>
               <th className="px-6 py-4 font-semibold">Type</th>
               <th className="px-6 py-4 font-semibold">Deadline</th>
-              <th className="px-6 py-4 font-semibold w-28">Actions</th>
+              <th className="px-6 py-4 font-semibold w-32">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -129,7 +129,18 @@ export default function OrderList({ orders, onDelete, loading }) {
                   </span>
                 </td>
                 <td className="px-6 py-4">
-                  <div className="relative">
+                  <div className="relative flex items-center gap-1">
+                    {onEdit && (
+                      <button
+                        onClick={() => onEdit(order)}
+                        className="p-2 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors"
+                        title="Edit order"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                      </button>
+                    )}
                     {confirmDelete === order.id ? (
                       <div className="flex gap-1">
                         <button

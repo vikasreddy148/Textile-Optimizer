@@ -32,6 +32,13 @@ public class OrderController {
         return ResponseEntity.ok(orders);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<OrderResponseDTO> updateOrder(@PathVariable Long id,
+                                                        @Valid @RequestBody OrderRequestDTO request) {
+        OrderResponseDTO updated = orderService.updateOrder(id, request);
+        return ResponseEntity.ok(updated);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteOrder(@PathVariable Long id) {
         orderService.deleteOrder(id);

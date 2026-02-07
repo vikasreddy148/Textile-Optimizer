@@ -44,7 +44,7 @@ npm run dev
 - **Modern landing page** – Hero, features, CTA sections
 - **Auth** – Login and Sign up with email/password
 - **Google OAuth** – Sign in with Google
-- Create orders with color, color family, quantity, deadline, and order type
+- Create, edit, and delete orders with color, color family, quantity, deadline, and order type
 - Optimize schedule: WHITE → LIGHT → MEDIUM → DARK → BLACK progression
 - Prioritize RUSH orders within each color family
 - Minimize cleaning time between color transitions
@@ -72,6 +72,7 @@ npm run dev
 | GET | /api/auth/me | Current user |
 | POST | /api/orders | Create order |
 | GET | /api/orders | List all orders |
+| PUT | /api/orders/{id} | Update order |
 | DELETE | /api/orders/{id} | Delete order |
 | POST | /api/schedule/optimize | Run schedule optimization |
 | GET | /api/schedule | Get optimized schedule |

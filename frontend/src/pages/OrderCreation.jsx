@@ -2,13 +2,16 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import OrderForm from '../components/OrderForm'
 import OrderList from '../components/OrderList'
-import { createOrder, getAllOrders, deleteOrder } from '../api/orders'
+import OrderEditModal from '../components/OrderEditModal'
+import { createOrder, getAllOrders, updateOrder, deleteOrder } from '../api/orders'
 
 export default function OrderCreation() {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(false)
   const [listLoading, setListLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [editingOrder, setEditingOrder] = useState(null)
+  const [updateLoading, setUpdateLoading] = useState(false)
 
   const fetchOrders = async () => {
     setListLoading(true)
@@ -39,6 +42,23 @@ export default function OrderCreation() {
       setError(typeof msg === 'string' ? msg : JSON.stringify(msg))
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleUpdate = async (id, payload) => {
+    setUpdateLoading(true)
+    setError(null)
+    try {
+      await updateOrder(id, payload)
+      setEditingOrder(null)
+      await fetchOrders()
+    } catch (err) {
+      const msg = err.response?.data?.message || err.response?.data?.errors
+        ? Object.values(err.response.data.errors || {}).join(', ')
+        : 'Failed to update order'
+      setError(typeof msg === 'string' ? msg : JSON.stringify(msg))
+    } finally {
+      setUpdateLoading(false)
     }
   }
 
@@ -99,8 +119,17 @@ export default function OrderCreation() {
 
         <div className="space-y-8">
           <OrderForm onSubmit={handleCreate} loading={loading} />
-          <OrderList orders={orders} onDelete={handleDelete} loading={listLoading} />
+          <OrderList orders={orders} onDelete={handleDelete} onEdit={setEditingOrder} loading={listLoading} />
         </div>
+
+        {editingOrder && (
+          <OrderEditModal
+            order={editingOrder}
+            onClose={() => setEditingOrder(null)}
+            onSubmit={handleUpdate}
+            loading={updateLoading}
+          />
+        )}
       </div>
     </div>
   )
