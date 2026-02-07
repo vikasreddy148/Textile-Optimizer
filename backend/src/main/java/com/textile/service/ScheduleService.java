@@ -60,11 +60,21 @@ public class ScheduleService {
         return 30; // dark to light (thorough)
     }
 
+    private int getColorFamilyPriority(ColorFamily family) {
+        return switch (family) {
+            case WHITE -> 1;
+            case LIGHT -> 2;
+            case MEDIUM -> 3;
+            case DARK -> 4;
+            case BLACK -> 5;
+        };
+    }
+
     private int getOrderTypePriority(OrderType type) {
         return switch (type) {
-            case RUSH -> 0;
-            case STANDARD -> 1;
-            case BULK -> 2;
+            case RUSH -> 1;
+            case STANDARD -> 2;
+            case BULK -> 3;
         };
     }
 
@@ -124,18 +134,13 @@ public class ScheduleService {
         List<Order> fifoOrders = getFifoSchedule(allOrders);
         double fifoCleaning = computeTotalCleaningTime(fifoOrders);
 
-        // Optimized: WHITE → LIGHT → MEDIUM → DARK → BLACK, RUSH first within family
-        Map<ColorFamily, List<Order>> ordersByFamily = allOrders.stream()
-                .collect(Collectors.groupingBy(Order::getColorFamily));
-
-        ColorFamily[] familyOrder = {ColorFamily.WHITE, ColorFamily.LIGHT, ColorFamily.MEDIUM, ColorFamily.DARK, ColorFamily.BLACK};
-        List<Order> optimizedOrders = new ArrayList<>();
-        for (ColorFamily family : familyOrder) {
-            List<Order> familyOrders = ordersByFamily.getOrDefault(family, Collections.emptyList());
-            familyOrders.sort(Comparator.comparing(Order::getOrderType, (t1, t2) ->
-                    Integer.compare(getOrderTypePriority(t1), getOrderTypePriority(t2))));
-            optimizedOrders.addAll(familyOrders);
-        }
+        // Optimized: sort by color family → order type → deadline
+        List<Order> optimizedOrders = new ArrayList<>(allOrders);
+        optimizedOrders.sort(
+                Comparator.<Order>comparingInt(order -> getColorFamilyPriority(order.getColorFamily()))
+                        .thenComparingInt(order -> getOrderTypePriority(order.getOrderType()))
+                        .thenComparing(Order::getDeadline)
+        );
 
         double totalCleaningTime = 0.0;
         for (int i = 0; i < optimizedOrders.size(); i++) {
