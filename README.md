@@ -41,6 +41,9 @@ npm run dev
 
 ## Features
 
+- **Modern landing page** – Hero, features, CTA sections
+- **Auth** – Login and Sign up with email/password
+- **Google OAuth** – Sign in with Google
 - Create orders with color, color family, quantity, deadline, and order type
 - Optimize schedule: WHITE → LIGHT → MEDIUM → DARK → BLACK progression
 - Prioritize RUSH orders within each color family
@@ -48,10 +51,23 @@ npm run dev
 - View total cleaning time, efficiency score, and time saved
 - Sample data loads on first run (when database is empty)
 
+## Google OAuth Setup
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
+2. Create OAuth 2.0 Client ID (Web application)
+3. Add authorized JavaScript origins: `http://localhost:3000`, `http://localhost:8080`
+4. Add authorized redirect URIs if needed
+5. **Backend**: Set `app.google.client-id` in `application.properties`
+6. **Frontend**: Create `.env` with `VITE_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com`
+
 ## API Endpoints
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
+| POST | /api/auth/login | Login (email/password) |
+| POST | /api/auth/signup | Sign up |
+| POST | /api/auth/google | Google OAuth |
+| GET | /api/auth/me | Current user |
 | POST | /api/orders | Create order |
 | GET | /api/orders | List all orders |
 | DELETE | /api/orders/{id} | Delete order |
