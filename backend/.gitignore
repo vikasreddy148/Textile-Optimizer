@@ -20,3 +20,6 @@ hs_err_pid*
 
 # Spring Boot
 spring-boot-devtools.properties
+
+# Application properties
+src/main/resources/application.properties

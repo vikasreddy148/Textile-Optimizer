@@ -83,26 +83,33 @@ export default function SimulationDetails() {
         <h1 className="text-2xl font-display font-bold text-stone-900">Test Case {data.testCaseId}</h1>
         <div className="mt-3 flex flex-wrap gap-6 text-stone-700">
           <span><strong>Orders:</strong> {data.ordersCount}</span>
-          <span><strong>FIFO cleaning time:</strong> {data.fifoCleaningTime} min</span>
-          <span><strong>Optimized cleaning time:</strong> {data.optimizedCleaningTime} min</span>
+          <span><strong>FIFO cleaning:</strong> {data.fifoCleaningTime} min</span>
+          <span><strong>Optimized cleaning:</strong> {data.optimizedCleaningTime} min</span>
+          <span><strong>Time saved:</strong> <span className="text-emerald-600 font-medium">{data.cleaningTimeSaved != null ? data.cleaningTimeSaved : Math.max(0, (data.fifoCleaningTime || 0) - (data.optimizedCleaningTime || 0)).toFixed(1)} min</span></span>
           <span><strong>Improvement:</strong> <span className="text-emerald-600 font-medium">{data.improvementPercent}%</span></span>
         </div>
+        <p className="mt-2 text-sm text-stone-500">
+          Optimized sequence: RUSH → STANDARD → BULK, then color family (WHITE → LIGHT → MEDIUM → DARK → BLACK), then deadline.
+        </p>
       </div>
 
       <div className="bg-white rounded-xl shadow-md border border-stone-200 overflow-hidden">
         <div className="px-6 py-4 border-b border-stone-200 bg-stone-50">
-          <h3 className="text-lg font-display font-semibold text-stone-800">Order details</h3>
+          <h3 className="text-lg font-display font-semibold text-stone-800">Optimized Production Schedule</h3>
+          <p className="text-sm text-stone-500 mt-0.5">Orders in production sequence (RUSH first, then by color family)</p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="bg-stone-100 text-stone-700 text-left text-sm">
-                <th className="px-6 py-3 font-medium">Order Name</th>
+                <th className="px-6 py-3 font-medium w-16">#</th>
+                <th className="px-6 py-3 font-medium">Order</th>
                 <th className="px-6 py-3 font-medium">Color Family</th>
-                <th className="px-6 py-3 font-medium">Order Type</th>
-                <th className="px-6 py-3 font-medium">Timestamp</th>
-                <th className="px-6 py-3 font-medium">FIFO Cleaning Time</th>
-                <th className="px-6 py-3 font-medium">Optimized Cleaning Time</th>
+                <th className="px-6 py-3 font-medium">Type</th>
+                <th className="px-6 py-3 font-medium">Qty (m)</th>
+                <th className="px-6 py-3 font-medium">Production (min)</th>
+                <th className="px-6 py-3 font-medium">Cleaning (min)</th>
+                <th className="px-6 py-3 font-medium">Deadline</th>
               </tr>
             </thead>
             <tbody>
@@ -111,6 +118,7 @@ export default function SimulationDetails() {
                   key={idx}
                   className="border-t border-stone-200 hover:bg-stone-50 transition-colors"
                 >
+                  <td className="px-6 py-3 font-semibold text-stone-700">{order.positionInSchedule ?? idx + 1}</td>
                   <td className="px-6 py-3 font-medium text-stone-800">{order.orderName}</td>
                   <td className="px-6 py-3">
                     <span
@@ -119,10 +127,15 @@ export default function SimulationDetails() {
                       {order.colorFamily}
                     </span>
                   </td>
-                  <td className="px-6 py-3 text-stone-700">{order.orderType}</td>
-                  <td className="px-6 py-3 text-stone-600">{formatTimestamp(order.timestamp)}</td>
-                  <td className="px-6 py-3 text-stone-700">{order.fifoCleaningTime} min</td>
-                  <td className="px-6 py-3 text-stone-700">{order.optimizedCleaningTime} min</td>
+                  <td className="px-6 py-3">
+                    <span className={`text-sm font-medium ${order.orderType === 'RUSH' ? 'text-red-600' : order.orderType === 'STANDARD' ? 'text-blue-600' : 'text-emerald-600'}`}>
+                      {order.orderType}
+                    </span>
+                  </td>
+                  <td className="px-6 py-3 text-stone-600">{order.quantity ?? '—'}</td>
+                  <td className="px-6 py-3 text-stone-600">{order.productionTime ?? '—'} min</td>
+                  <td className="px-6 py-3 font-medium text-amber-700">{order.optimizedCleaningTime} min</td>
+                  <td className="px-6 py-3 text-stone-600 text-sm">{formatTimestamp(order.timestamp)}</td>
                 </tr>
               ))}
             </tbody>

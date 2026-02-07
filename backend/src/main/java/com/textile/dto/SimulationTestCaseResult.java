@@ -9,8 +9,17 @@ public class SimulationTestCaseResult {
     private int ordersCount;
     private double fifoCleaningTime;
     private double optimizedCleaningTime;
+    private double cleaningTimeSaved;
     private double improvementPercent;
     private List<SimulationOrder> orders = new ArrayList<>();
+
+    public double getCleaningTimeSaved() {
+        return cleaningTimeSaved;
+    }
+
+    public void setCleaningTimeSaved(double cleaningTimeSaved) {
+        this.cleaningTimeSaved = cleaningTimeSaved;
+    }
 
     public SimulationTestCaseResult() {
     }

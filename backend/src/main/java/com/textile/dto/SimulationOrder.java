@@ -12,10 +12,37 @@ public class SimulationOrder {
     private ColorFamily colorFamily;
     private OrderType orderType;
     private LocalDateTime timestamp;
+    private Double quantity;
+    private Double productionTime;
+    private Integer positionInSchedule;
     private double fifoCleaningTime;
     private double optimizedCleaningTime;
 
     public SimulationOrder() {
+    }
+
+    public Double getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(Double quantity) {
+        this.quantity = quantity;
+    }
+
+    public Double getProductionTime() {
+        return productionTime;
+    }
+
+    public void setProductionTime(Double productionTime) {
+        this.productionTime = productionTime;
+    }
+
+    public Integer getPositionInSchedule() {
+        return positionInSchedule;
+    }
+
+    public void setPositionInSchedule(Integer positionInSchedule) {
+        this.positionInSchedule = positionInSchedule;
     }
 
     public Long getTestCaseId() {

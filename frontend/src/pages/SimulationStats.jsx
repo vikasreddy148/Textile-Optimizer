@@ -70,10 +70,11 @@ export default function SimulationStats() {
               <thead>
                 <tr className="bg-stone-100 text-stone-700 text-left text-sm">
                   <th className="px-6 py-3 font-medium">Test Case ID</th>
-                  <th className="px-6 py-3 font-medium">Orders Count</th>
-                  <th className="px-6 py-3 font-medium">FIFO Cleaning Time</th>
-                  <th className="px-6 py-3 font-medium">Optimized Cleaning Time</th>
-                  <th className="px-6 py-3 font-medium">Improvement %</th>
+                  <th className="px-6 py-3 font-medium">Orders</th>
+                  <th className="px-6 py-3 font-medium">FIFO (min)</th>
+                  <th className="px-6 py-3 font-medium">Optimized (min)</th>
+                  <th className="px-6 py-3 font-medium">Saved (min)</th>
+                  <th className="px-6 py-3 font-medium">Improvement</th>
                   <th className="px-6 py-3 font-medium w-28">Action</th>
                 </tr>
               </thead>
@@ -85,8 +86,9 @@ export default function SimulationStats() {
                   >
                     <td className="px-6 py-3 font-semibold text-stone-800">{row.testCaseId}</td>
                     <td className="px-6 py-3 text-stone-700">{row.ordersCount}</td>
-                    <td className="px-6 py-3 text-stone-700">{row.fifoCleaningTime} min</td>
-                    <td className="px-6 py-3 text-stone-700">{row.optimizedCleaningTime} min</td>
+                    <td className="px-6 py-3 text-stone-700">{row.fifoCleaningTime}</td>
+                    <td className="px-6 py-3 text-stone-700">{row.optimizedCleaningTime}</td>
+                    <td className="px-6 py-3 font-medium text-emerald-600">{row.cleaningTimeSaved ?? Math.max(0, (row.fifoCleaningTime || 0) - (row.optimizedCleaningTime || 0)).toFixed(1)}</td>
                     <td className="px-6 py-3">
                       <span className="font-medium text-emerald-600">{row.improvementPercent}%</span>
                     </td>

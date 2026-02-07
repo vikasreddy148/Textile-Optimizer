@@ -11,6 +11,7 @@ A full-stack web application that optimizes textile factory production schedules
 - [Features](#features)
 - [Prerequisites](#prerequisites)
 - [Quick Start (Docker)](#quick-start-docker)
+- [Docker Hub Images](#docker-hub-images)
 - [Local Development](#local-development)
 - [Configuration](#configuration)
 - [API Reference](#api-reference)
@@ -72,6 +73,7 @@ Hackathon_Hcl_Tech/
   - Order name, color, color family (WHITE, LIGHT, MEDIUM, DARK, BLACK)
   - Quantity (100–1000 meters), deadline, order type (RUSH, STANDARD, BULK)
 - **Schedule optimization** – WHITE → LIGHT → MEDIUM → DARK → BLACK progression; RUSH orders first within each family
+- **Export schedule** – Download optimized schedule as CSV or PDF for reports and factory floor display
 - **Metrics** – Total cleaning time, efficiency score, time saved vs FIFO, deadline compliance
 - **Dashboard** – Orders by color family and type, cleaning time saved, overdue and approaching-deadline alerts
 - **Simulation** – Run optimization simulation (e.g. 100 test cases) and view results by test case ID
@@ -97,6 +99,40 @@ docker-compose up --build
 - **PostgreSQL:** `localhost:5433` (user: `postgres`, password: `postgres`, DB: `textile`)
 
 Backend in Docker uses port **8081** (mapped from container 8080). Frontend build uses `VITE_API_URL=http://localhost:8081/api` from docker-compose.
+
+---
+
+## Docker Hub Images
+
+Pre-built images are published on Docker Hub and can be used to run the app without building locally.
+
+| Image | Registry |
+|-------|----------|
+| **Backend** | `kathulavikasreddy/textile_optimizer_backend:latest` |
+| **Frontend** | `kathulavikasreddy/textile_optimizer_frontend:latest` |
+
+### Pull and run
+
+```bash
+docker pull kathulavikasreddy/textile_optimizer_backend:latest
+docker pull kathulavikasreddy/textile_optimizer_frontend:latest
+```
+
+Use these image names in your `docker-compose.yml` or run them with your own PostgreSQL and networking setup.
+
+### Build, tag, and push (maintainers)
+
+From the project root, after building the images (e.g. with `docker-compose build`):
+
+```bash
+# Tag local images for Docker Hub
+docker tag textile_optimizer_backend kathulavikasreddy/textile_optimizer_backend:latest
+docker tag textile_optimizer_frontend kathulavikasreddy/textile_optimizer_frontend:latest
+
+# Push (requires: docker login)
+docker push kathulavikasreddy/textile_optimizer_backend:latest
+docker push kathulavikasreddy/textile_optimizer_frontend:latest
+```
 
 ---
 

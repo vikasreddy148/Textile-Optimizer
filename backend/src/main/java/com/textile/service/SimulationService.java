@@ -19,6 +19,8 @@ public class SimulationService {
     private static final ColorFamily[] COLOR_FAMILIES = ColorFamily.values();
     private static final OrderType[] ORDER_TYPES = OrderType.values();
     private static final Random RANDOM = new Random();
+    private static final double DYEING_SPEED_METERS_PER_HOUR = 50.0;
+    private static final double SETUP_TIME_MINUTES = 15.0;
 
     public SimulationService(ScheduleService scheduleService) {
         this.scheduleService = scheduleService;
@@ -42,6 +44,11 @@ public class SimulationService {
         };
     }
 
+    private static double calculateProductionTime(double quantity) {
+        double productionHours = quantity / DYEING_SPEED_METERS_PER_HOUR;
+        return productionHours * 60 + SETUP_TIME_MINUTES;
+    }
+
     /**
      * Run simulation for given number of test cases. Each test case has 200–300 random orders.
      * Results are stored in memory and returned (summary only for list; full with orders via getById).
@@ -62,6 +69,9 @@ public class SimulationService {
                 order.setColorFamily(COLOR_FAMILIES[RANDOM.nextInt(COLOR_FAMILIES.length)]);
                 order.setOrderType(ORDER_TYPES[RANDOM.nextInt(ORDER_TYPES.length)]);
                 order.setTimestamp(baseTime.plusSeconds(RANDOM.nextInt(86400)));
+                double qty = 100 + RANDOM.nextDouble() * 900; // 100-1000 meters per problem spec
+                order.setQuantity(Math.round(qty * 10) / 10.0);
+                order.setProductionTime(Math.round(calculateProductionTime(order.getQuantity()) * 10) / 10.0);
                 order.setFifoCleaningTime(0);
                 order.setOptimizedCleaningTime(0);
                 orders.add(order);
@@ -78,26 +88,33 @@ public class SimulationService {
                 fifoCleaningTime += cleaning;
             }
 
-            // Optimized: sort by ColorFamily → OrderType → timestamp
+            // Optimized: RUSH first, then color family, then timestamp (matches main schedule)
             List<SimulationOrder> optimizedOrder = new ArrayList<>(orders);
             optimizedOrder.sort(
-                    Comparator.<SimulationOrder>comparingInt(o -> getColorFamilyPriority(o.getColorFamily()))
-                            .thenComparingInt(o -> getOrderTypePriority(o.getOrderType()))
+                    Comparator.<SimulationOrder>comparingInt(o -> getOrderTypePriority(o.getOrderType()))
+                            .thenComparingInt(o -> getColorFamilyPriority(o.getColorFamily()))
                             .thenComparing(SimulationOrder::getTimestamp)
             );
 
             double optimizedCleaningTime = 0;
-            for (int i = 1; i < optimizedOrder.size(); i++) {
-                double cleaning = scheduleService.calculateCleaningTime(
-                        optimizedOrder.get(i - 1).getColorFamily(),
-                        optimizedOrder.get(i).getColorFamily()
-                );
-                optimizedOrder.get(i).setOptimizedCleaningTime(cleaning);
-                optimizedCleaningTime += cleaning;
+            for (int i = 0; i < optimizedOrder.size(); i++) {
+                SimulationOrder o = optimizedOrder.get(i);
+                o.setPositionInSchedule(i + 1);
+                if (i == 0) {
+                    o.setOptimizedCleaningTime(0);
+                } else {
+                    double cleaning = scheduleService.calculateCleaningTime(
+                            optimizedOrder.get(i - 1).getColorFamily(),
+                            o.getColorFamily()
+                    );
+                    o.setOptimizedCleaningTime(cleaning);
+                    optimizedCleaningTime += cleaning;
+                }
             }
 
+            double cleaningTimeSaved = Math.max(0, fifoCleaningTime - optimizedCleaningTime);
             double improvementPercent = fifoCleaningTime > 0
-                    ? ((fifoCleaningTime - optimizedCleaningTime) / fifoCleaningTime) * 100
+                    ? (cleaningTimeSaved / fifoCleaningTime) * 100
                     : 0;
 
             SimulationTestCaseResult result = new SimulationTestCaseResult();
@@ -105,8 +122,9 @@ public class SimulationService {
             result.setOrdersCount(ordersCount);
             result.setFifoCleaningTime(Math.round(fifoCleaningTime * 10) / 10.0);
             result.setOptimizedCleaningTime(Math.round(optimizedCleaningTime * 10) / 10.0);
+            result.setCleaningTimeSaved(Math.round(cleaningTimeSaved * 10) / 10.0);
             result.setImprovementPercent(Math.round(improvementPercent * 10) / 10.0);
-            result.setOrders(orders);
+            result.setOrders(optimizedOrder);
 
             resultsStore.put(testCaseId, result);
 
@@ -115,6 +133,7 @@ public class SimulationService {
             summary.setOrdersCount(ordersCount);
             summary.setFifoCleaningTime(result.getFifoCleaningTime());
             summary.setOptimizedCleaningTime(result.getOptimizedCleaningTime());
+            summary.setCleaningTimeSaved(result.getCleaningTimeSaved());
             summary.setImprovementPercent(result.getImprovementPercent());
             summary.setOrders(Collections.emptyList());
             list.add(summary);

@@ -134,11 +134,12 @@ public class ScheduleService {
         List<Order> fifoOrders = getFifoSchedule(allOrders);
         double fifoCleaning = computeTotalCleaningTime(fifoOrders);
 
-        // Optimized: sort by color family → order type → deadline
+        // Optimized: RUSH has highest priority first, then color family, then deadline
+        // Sort by order type (RUSH→STANDARD→BULK) → color family → deadline
         List<Order> optimizedOrders = new ArrayList<>(allOrders);
         optimizedOrders.sort(
-                Comparator.<Order>comparingInt(order -> getColorFamilyPriority(order.getColorFamily()))
-                        .thenComparingInt(order -> getOrderTypePriority(order.getOrderType()))
+                Comparator.<Order>comparingInt(order -> getOrderTypePriority(order.getOrderType()))
+                        .thenComparingInt(order -> getColorFamilyPriority(order.getColorFamily()))
                         .thenComparing(Order::getDeadline)
         );
 
