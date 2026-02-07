@@ -18,6 +18,7 @@ services:
       start_period: 5s
 
   backend:
+    image: textile_optimizer_backend:latest
     build: ./backend
     container_name: textile-backend
     environment:
@@ -26,17 +27,18 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
     ports:
-      - "8080:8080"
+      - "8081:8080"
     depends_on:
       postgres:
         condition: service_healthy
     restart: on-failure
 
   frontend:
+    image: textile_optimizer_frontend:latest
     build:
       context: ./frontend
       args:
-        VITE_API_URL: http://localhost:8080/api
+        VITE_API_URL: http://localhost:8081/api
     container_name: textile-frontend
     ports:
       - "3000:3000"
