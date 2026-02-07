@@ -15,9 +15,10 @@ export default function Navbar() {
     { path: '/dashboard', label: 'Dashboard' },
     { path: '/orders', label: 'Orders' },
     { path: '/schedule', label: 'Schedule' },
+    { path: '/simulation', label: 'Simulation' },
   ]
 
-  const isAppRoute = ['/dashboard', '/orders', '/schedule'].includes(location.pathname)
+  const isAppRoute = ['/dashboard', '/orders', '/schedule', '/simulation'].includes(location.pathname) || location.pathname.startsWith('/simulation/')
 
   return (
     <>

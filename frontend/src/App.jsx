@@ -7,6 +7,8 @@ import Landing from './pages/Landing'
 import Dashboard from './pages/Dashboard'
 import OrderCreation from './pages/OrderCreation'
 import ScheduleView from './pages/ScheduleView'
+import SimulationStats from './pages/SimulationStats'
+import SimulationDetails from './pages/SimulationDetails'
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
 
@@ -40,6 +42,22 @@ function AppContent() {
                 element={
                   <ProtectedRoute>
                     <ScheduleView />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/simulation"
+                element={
+                  <ProtectedRoute>
+                    <SimulationStats />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/simulation/:testCaseId"
+                element={
+                  <ProtectedRoute>
+                    <SimulationDetails />
                   </ProtectedRoute>
                 }
               />
