@@ -6,8 +6,6 @@ services:
       POSTGRES_DB: textile
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-    ports:
-      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -18,30 +16,25 @@ services:
       start_period: 5s
 
   backend:
-    image: textile_optimizer_backend:latest
-    build: ./backend
+    image: kathulavikasreddy/textile_optimizer_backend:latest
     container_name: textile-backend
     environment:
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/textile
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
-    ports:
-      - "8081:8080"
+    expose:
+    - "8080"
     depends_on:
       postgres:
         condition: service_healthy
     restart: on-failure
 
   frontend:
-    image: textile_optimizer_frontend:latest
-    build:
-      context: ./frontend
-      args:
-        VITE_API_URL: http://localhost:8081/api
+    image: kathulavikasreddy/textile_optimizer_frontend:latest
     container_name: textile-frontend
     ports:
-      - "3000:3000"
+      - "80:80"
     depends_on:
       - backend
 
